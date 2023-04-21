@@ -76,13 +76,92 @@ std::cout << "CPP total: " << cpp_total.count() << " ns --- LUA total: " << lua_
 
 For my first test I wanted to test the speed of finding all the palindromes up until a million. Even though finding palindromes isn’t very useful for game development it does help with show how fast Lua is at string manipulation, looping and table manipulation.
 
-```cpp
-
+```lua
+function GetPalindromesUntil(max)
+    local palindromes = {}
+    local i = 1
+    while i < max do
+        if IsPalindrome(i) then
+            table.insert(palindromes, i)
+        end
+        i = i + 1
+    end
+    return palindromes
+end
+function IsPalindrome(input)  
+    local inputString = tostring(input)
+    local reverse = string.reverse(inputString)
+    return inputString == reverse
+end
 
 ```
+```cpp
+class PalindromeTest : Test
+{
+private:
+  static bool check_if_palindrome_better(const int & a)
+  {
+     const std::string string = std::to_string(a);
+     std::string string_reverse;	
+     
+     for (int i = (int)(string.length()) - 1; i >= 0; i--)
+	string_reverse.push_back(string[i]);
 
-![Function in Lua](https://user-images.githubusercontent.com/72610925/233745904-4fe27be1-e5e7-44dc-9eeb-13aa95844f3d.png)
-![Function in C++](https://user-images.githubusercontent.com/72610925/233745915-fb2ef0fb-d0d1-4338-b892-df45d345aa05.png)
+     return string == string_reverse;
+  }
+
+  static std::vector<int> get_palindromes_until(const int& pMax)
+  {
+     std::vector<int> palindromes;
+
+     for (int i = 0; i < pMax; i++)
+     {
+        if (check_if_palindrome_better(i)) {
+	    palindromes.push_back(i);
+	}
+     }
+     
+     return palindromes;
+   }
+	
+public:
+	
+   explicit PalindromeTest(lua_State* state) : Test(state,"palindrome.lua"){};
+	
+   std::chrono::nanoseconds cpp_test(const int& pMax) 
+   {
+       m_cppTimer.Start();
+       std::vector<int> palindromes = get_palindromes_until(pMax);
+       return m_cppTimer.Stop();
+   }
+	
+   std::chrono::nanoseconds lua_test(const int& pMax)
+   {
+       m_luaTimer.Start();
+       lua_getglobal(m_lua, "GetPalindromesUntil");
+       lua_pushnumber(m_lua, pMax);
+		
+       if (CheckLua(m_lua, lua_pcall(m_lua, 1,1,0)))
+       {
+	   lua_pushvalue(m_lua, -1);
+       	   lua_pushnil(m_lua);
+			
+	   std::vector<int> palindromes;
+			
+           while (lua_next(m_lua, -2))
+	   {
+	       lua_pushvalue(m_lua, -2);
+	       palindromes.push_back((int) lua_tonumber(m_lua,-2));
+	       lua_pop(m_lua, 2);
+	   }
+	   
+           lua_pop(m_lua, 1);
+	}
+
+        return m_luaTimer.Stop();
+   }
+};
+```
 
 
 
