@@ -20,4 +20,13 @@ ___Iterate through Lua Table. (n.d.). Stack Overflow. https://stackoverflow.com/
 
 ___Calling C++ Functions from Lua. (n.d.). http://gamedevgeek.com/tutorials/calling-c-functions-from-lua/___
 
+## Method
+For my testing I used the chrono time library from the C++ standard template library to make a simple timer to record the time my tests took to complete. I opted to record the time in nanoseconds as many C++ tests returned a duration of 0 because it took too little time. 
+
+![NanoTimer](https://user-images.githubusercontent.com/72610925/233745747-c7d0233c-3f9d-4faa-b5f3-65ea4f7cd597.png)
+
+I do the same test multiple times to get an average duration, sometimes however the first and last result can skew the results a lot, so I left them out of the equation.
+
+![Test](https://user-images.githubusercontent.com/72610925/233745794-a7c57725-322e-442b-8c06-df2ae651da0f.png)
+
 
