@@ -273,7 +273,47 @@ Now this could be very significant in big simulations, but I think in the contex
 If we look at the 100 objects, which a more reasonable scale I would say for the use case, we get a duration of 0.000238 seconds for the C++ test and a duration of 0.0014778 seconds for the Lua test which shouldn’t matter that much.
 
 
-C++ Functions
+## C++ Functions
 For this last test I wanted to see how fast Lua can call C++ functions, I do this because calling underlying engine functions is crucial for making functionality. For this I decided to keep it simple and not return anything and only say how many times the function should be called. I’ll stick around 1000 times as I think most use cases will fall within that amount. I will run the test itself 100000 times to get a relatively accurate average.   
+
+```lua
+function call_cpp_function(n)
+    for i = 1, n do
+       cpp_function()    
+    end
+end
+```
+```cpp
+int function(lua_State* pState)
+{
+   return 0;
+}
+
+class CPP_FunctionTest : Test
+{
+   public:
+     explicit CPP_FunctionTest(lua_State* lua) : Test(lua, "cpp_function_test.lua")
+     {
+	lua_register(lua, "cpp_function", function);
+     }
+	
+     std::chrono::nanoseconds cpp_test(const int& pTimes)
+     {
+	m_cppTimer.Start();
+	for (int i = 0; i < pTimes; i++) function(m_lua);
+	return m_cppTimer.Stop();
+     }
+	
+     std::chrono::nanoseconds lua_test(const int& pTimes)
+     {
+	m_luaTimer.Start();
+	lua_getglobal(m_lua, "call_cpp_function");
+	lua_pushnumber(m_lua, pTimes);
+	CheckLua(m_lua, lua_pcall(m_lua, 1,1,0));
+	return m_luaTimer.Stop();
+     }
+};
+```
+
 
 
