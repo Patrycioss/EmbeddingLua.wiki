@@ -23,10 +23,67 @@ ___Calling C++ Functions from Lua. (n.d.). http://gamedevgeek.com/tutorials/call
 ## Method
 For my testing I used the chrono time library from the C++ standard template library to make a simple timer to record the time my tests took to complete. I opted to record the time in nanoseconds as many C++ tests returned a duration of 0 because it took too little time. 
 
-![NanoTimer](https://user-images.githubusercontent.com/72610925/233745747-c7d0233c-3f9d-4faa-b5f3-65ea4f7cd597.png)
+```cpp
+class NanoTimer
+{
+private:
+  std::chrono::time_point<std::chrono::high_resolution_clock> start;
 
+public:
+  void Start()
+  {
+     start = std::chrono::high_resolution_clock::now();
+  }
+
+  [[nodiscard]] std::chrono::nanoseconds Stop() const
+  {
+     return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - start);
+  }
+};
+```
 I do the same test multiple times to get an average duration, sometimes however the first and last result can skew the results a lot, so I left them out of the equation.
 
-![Test](https://user-images.githubusercontent.com/72610925/233745794-a7c57725-322e-442b-8c06-df2ae651da0f.png)
+```cpp
+ObjectTest test(lua);
+int max = (100);
+
+std::chrono::nanoseconds lua_total{};
+std::chrono::nanoseconds cpp_total{};
+
+for (int i = 0; i < count; i++)
+{
+  std::chrono::nanoseconds cpp_time = test.cpp_test(max);
+  std::chrono::nanoseconds lua_time = test.lua_test(max);
+  
+  //Ignore first and last result
+  if (i != 0 && i != count-1)
+  {
+     cpp_total += cpp_time;
+     lua_total += lua_time;
+  }	  
+  else std::cout << "!!IGNORED!! ";
+  
+  std::cout<<"CPP: " << cpp_time.count() << " ns , LUA: " << lua_time.count() << " ns" << std::endl;
+}
+auto cpp_average = cpp_total/(count-2);
+auto lua_average = lua_total/(count-2);
+printf("\n \n");
+std::cout << "CPP average: " << cpp_average.count() << " ns --- LUA average: " << lua_average.count() << " ns" << std::endl;
+std::cout << "CPP total: " << cpp_total.count() << " ns --- LUA total: " << lua_total.count() << " ns" << std::endl;
+```
+
+## Palindromes
+
+For my first test I wanted to test the speed of finding all the palindromes up until a million. Even though finding palindromes isn’t very useful for game development it does help with show how fast Lua is at string manipulation, looping and table manipulation.
+
+```cpp
+
+
+```
+
+![Function in Lua](https://user-images.githubusercontent.com/72610925/233745904-4fe27be1-e5e7-44dc-9eeb-13aa95844f3d.png)
+![Function in C++](https://user-images.githubusercontent.com/72610925/233745915-fb2ef0fb-d0d1-4338-b892-df45d345aa05.png)
+
+
 
 
