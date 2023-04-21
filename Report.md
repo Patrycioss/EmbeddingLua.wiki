@@ -315,5 +315,3 @@ class CPP_FunctionTest : Test
 };
 ```
 
-
-
