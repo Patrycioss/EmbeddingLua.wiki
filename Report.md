@@ -163,6 +163,117 @@ public:
 };
 ```
 
+I decided to run the test 3 different times: the first I would run 10 times, the second I would run 100 times and the last one 1000 times.
+For the graphs I rounded all the values to 3 decimal places to get seconds instead of nanoseconds. 
 
+![afbeelding](https://user-images.githubusercontent.com/72610925/233747036-cb142801-7558-42cd-ad8e-9bf03f14537d.png)
+
+The last test seems to have a significantly higher average for Lua than the other tests, I first thought this had to with me doing other things on my laptop during the test as the test took around 20 minutes, but this doesn’t explain the fact that C++ doesn’t have this issue. 
+
+![afbeelding](https://user-images.githubusercontent.com/72610925/233747066-fb8e66e1-f8b6-4b9e-b5c8-728198a26f7f.png)
+
+I can however conclude from these tests that Lua is significantly worse for these kinds of tasks although I think that is fine as that isn’t really the purpose of the language.
+
+## Objects
+For my second test I wanted to use object-oriented programming in Lua as it is very common in game development. In this test I made a function that makes a set number of instances of a player object which has a number variable. In a game engine the underlying C++ code would have to have access to certain information stored in an object in Lua to use it, so I also took into account the reading of the number variable from C++.
+
+I decided to run the test 4 different times: the first I would run 10 times, the second I would run 100 times, the third one 1000 times and the last one 10000 times. I also ran one to a million but that one encountered stack overflow issues. 
+
+```lua
+Player = {number = 0}
+function Player:new(i)
+    local self = setmetatable({}, Player)
+    self.number = i
+    return self
+end
+function SpawnPlayers(n)
+    local players = {}
+    for i = 1, n do
+        newPlayer = Player:new(i*5)
+        players [i] = newPlayer
+    end
+    return players
+end
+```
+
+```cpp
+class Player
+{
+  public:
+    int number = 0;
+    explicit Player(int pNumber){
+      number = pNumber;
+    };
+};
+
+class ObjectTest : Test
+{
+  public:
+    explicit ObjectTest(lua_State* lua) : Test(lua, "player.lua"){};
+	
+    std::chrono::nanoseconds cpp_test(const int& pCount)
+    {
+	m_luaTimer.Start();
+	std::vector<Player> players;
+		
+        for (int i = 0; i < pCount; i++)
+	{
+	   players.emplace_back(i);
+	}
+		
+	return m_luaTimer.Stop();
+    }
+	
+    std::chrono::nanoseconds lua_test(const int& pCount)
+    {
+	m_luaTimer.Start();
+	lua_getglobal(m_lua, "SpawnPlayers");
+	lua_pushnumber(m_lua, pCount);
+		
+	if (CheckLua(m_lua, lua_pcall(m_lua, 1,1,0)))
+	{
+	   lua_pushvalue(m_lua, -1); //-1=> objectTable;
+	   lua_pushnil(m_lua); //-1 => nil, -2 => objectTable;
+			
+           std::vector<int> numbers;
+			
+	   while (lua_next(m_lua, -2)) // -1 => objectValue, -2 => objectKey, -3 => objectTable
+	   {
+	      if (lua_istable(m_lua, -1))
+	      {
+		 lua_pushnil(m_lua); // -1 => nil, -2 => objectValue, -3 => objectKey, -4 => objectTable
+		
+                 while(lua_next(m_lua,-2)) // -1 => varValue, -2 => varKey, -3 => objectValue, -4 => objectKey, -5 => objectTable 
+		 {
+		    numbers.push_back(lua_tonumber(m_lua,-1));
+		    lua_pop(m_lua,1); // -1 => varKey, -2 => objectValue, -3 => objectKey, -4 => objectTable
+	         }//Pops varKey
+	      }
+	      
+              lua_pop(m_lua, 1); // -1 => objectKey, -2 => objectTable 
+	   }//Pops objectKey
+	   
+           lua_pop(m_lua, 1); // Pops objectTable
+	}
+	return m_luaTimer.Stop();
+    }
+};
+```
+![afbeelding](https://user-images.githubusercontent.com/72610925/233747864-071402a7-835d-41b6-89fe-c3b306ef929c.png)
+
+Taking the average from the 10000 times test as that one should be the most accurate, we can see that running the Lua test takes about 6.4 times as much time as the C++ test on average.
+
+![afbeelding](https://user-images.githubusercontent.com/72610925/233747883-91fcef71-1faa-4388-96f2-fb9d65738668.png)
+
+Lua takes about .13 seconds over something that does takes C++ about 0.02 seconds to do.
+Now this could be very significant in big simulations, but I think in the context of scripting functionality for games this doesn’t matter that much as we’re talking about 10000 objects.
+
+![afbeelding](https://user-images.githubusercontent.com/72610925/233747908-20190a5d-f774-4e53-b7a6-dc6eade4b609.png)
+
+If we look at the 100 objects, which a more reasonable scale I would say for the use case, we get a duration of 0.000238 seconds for the C++ test and a duration of 0.0014778 seconds for the Lua test which shouldn’t matter that much.
+
+
+C++ Functions
+For this last test I wanted to see how fast Lua can call C++ functions, I do this because calling underlying engine functions is crucial for making functionality. For this I decided to keep it simple and not return anything and only say how many times the function should be called. I’ll stick around 1000 times as I think most use cases will fall within that amount. I will run the test itself 100000 times to get a relatively accurate average.   
 
 
