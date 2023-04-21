@@ -8,3 +8,16 @@ Maybe you would even go as far as making it possible for the user to work in a w
 Tooling like this is often used in big title games like World of Warcraft for addons and in Roblox for game functionality. In both these cases the scripting language Lua is used, Lua is interpreted, dynamically typed, and has automatic memory management. 
 
 Embedded languages can also be used during game development to make it easier for designers to implement functionality so programmers can focus on other tasks. In this paper I explore how the scripting language Lua compares in speed to native C++ code and whether the speed difference is significant enough to not use it in game development. 
+
+## References
+___Programming in Lua (first edition). (n.d.). https://www.lua.org/pil/contents.html___
+
+___javidx9. (2019, March 24). Embedding Lua in C++ #1 [Video]. YouTube. https://www.youtube.com/watch?v=4l5HdmPoynw___
+
+___Standard library header (C++11) - cppreference.com. (n.d.). https://en.cppreference.com/w/cpp/header/chrono___
+
+___Iterate through Lua Table. (n.d.). Stack Overflow. https://stackoverflow.com/questions/6137684/iterate-through-lua-table___
+
+___Calling C++ Functions from Lua. (n.d.). http://gamedevgeek.com/tutorials/calling-c-functions-from-lua/___
+
+
