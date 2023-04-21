@@ -314,4 +314,10 @@ class CPP_FunctionTest : Test
      }
 };
 ```
+![afbeelding](https://user-images.githubusercontent.com/72610925/233748310-2eb0adcc-aa24-476e-9a1c-b05d19f3f3b0.png)
+
+Just like with the other tests the Lua test is significantly slower than the C++ one. Once again however I do think that this is for most game development purposes not super significant. Taking 40893 nanoseconds translates to 0.00004 seconds for 1000 C++ function calls which should be fast enough for most things.
+
+## Conclusion
+Even though Lua is considerably slower than C++ it does not really matter enough for game development, only if you start doing heavy simulations and mathematical problems via Lua you run into issues.  
 
